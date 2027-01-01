@@ -1,0 +1,131 @@
+{
+  "app": "Modern Mobile E-Commerce",
+  "version": "1.0.0",
+  "totalPages": 8,
+  "layouts": {
+    "main": {
+      "description": "Halaman utama yang menggunakan Bottom Navigation Bar",
+      "totalPages": 4,
+      "pages": [
+        {
+          "id": "home",
+          "route": "/",
+          "title": {
+            "id": "Beranda",
+            "en": "Home"
+          },
+          "sections": [
+            "Top Header (lokasi pengiriman, notifikasi, ikon keranjang)",
+            "Search Bar & Tombol Filter",
+            "Hero Banner / Promo Carousel",
+            "Menu Kategori (horizontal scroll)",
+            "Flash Sale dengan timer countdown",
+            "Grid Produk Rekomendasi / Terlaris"
+          ]
+        },
+        {
+          "id": "explore",
+          "route": "/explore",
+          "title": {
+            "id": "Jelajah & Katalog",
+            "en": "Explore / Catalog"
+          },
+          "sections": [
+            "Daftar Kategori Lengkap",
+            "Hasil Pencarian Produk",
+            "Filter & Urutkan (harga terendah, terlaris, rating)"
+          ]
+        },
+        {
+          "id": "wishlist",
+          "route": "/wishlist",
+          "title": {
+            "id": "Wishlist / Favorit",
+            "en": "Wishlist"
+          },
+          "sections": [
+            "Daftar Produk Tersimpan",
+            "Tombol Cepat Pindah ke Keranjang"
+          ]
+        },
+        {
+          "id": "profile",
+          "route": "/profile",
+          "title": {
+            "id": "Profil & Akun",
+            "en": "Profile"
+          },
+          "sections": [
+            "Informasi Pengguna & Pengaturan Akun",
+            "Riwayat & Pelacakan Pesanan (belum bayar, dikemas, dikirim, selesai)",
+            "Daftar Alamat Tersimpan",
+            "Voucher Saya & Pusat Bantuan"
+          ]
+        }
+      ]
+    },
+    "standalone": {
+      "description": "Halaman penuh tanpa Bottom Navigation Bar (biasanya memiliki header kembali/back atau sticky action bar)",
+      "totalPages": 4,
+      "pages": [
+        {
+          "id": "product-detail",
+          "route": "/products/:id",
+          "title": {
+            "id": "Detail Produk",
+            "en": "Product Detail"
+          },
+          "sections": [
+            "Galeri Foto/Video Produk",
+            "Nama Produk, Harga, Diskon, & Rating/Ulasan",
+            "Pilihan Varian (warna, ukuran, dll.)",
+            "Deskripsi & Spesifikasi Produk",
+            "Informasi Toko/Penjual",
+            "Sticky Bottom Bar (chat, wishlist, tambah ke keranjang, beli langsung)"
+          ]
+        },
+        {
+          "id": "cart",
+          "route": "/cart",
+          "title": {
+            "id": "Keranjang Belanja",
+            "en": "Cart"
+          },
+          "sections": [
+            "Daftar Produk Terpilih (dengan checkbox)",
+            "Pengaturan Jumlah Barang (quantity selector)",
+            "Input Kode Promo / Voucher",
+            "Ringkasan Total Harga & Tombol Checkout"
+          ]
+        },
+        {
+          "id": "checkout",
+          "route": "/checkout",
+          "title": {
+            "id": "Checkout & Pembayaran",
+            "en": "Checkout"
+          },
+          "sections": [
+            "Alamat Pengiriman",
+            "Opsi Kurir / Ekspedisi & Estimasi Tiba",
+            "Metode Pembayaran (e-wallet, transfer bank, kartu kredit, COD)",
+            "Rincian Biaya (subtotal, ongkir, diskon, biaya layanan)",
+            "Halaman Konfirmasi / Instruksi Pembayaran"
+          ]
+        },
+        {
+          "id": "notifications",
+          "route": "/notifications",
+          "title": {
+            "id": "Notifikasi",
+            "en": "Notifications"
+          },
+          "sections": [
+            "Pembaruan Status Pesanan",
+            "Info Promo & Diskon Terbaru"
+          ]
+        }
+      ]
+    }
+  }
+}
