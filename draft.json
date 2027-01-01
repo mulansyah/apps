@@ -1,7 +1,7 @@
 {
   "specification": {
     "name": "Modern Mobile E-Commerce",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "status": "frontend-prototype-specification",
     "locale": "id",
     "supportedLocales": [
@@ -39,7 +39,11 @@
       "Menstandarkan PageHeader sebagai header default untuk seluruh halaman.",
       "Menetapkan titleSource page.title dan visibilitas tombol kembali berdasarkan layout.",
       "Menetapkan HomeHeader sebagai override yang menggantikan PageHeader pada halaman home.",
-      "Menambahkan kontrak ukuran dan perilaku header serta validasi resolusi satu header per halaman."
+      "Menambahkan kontrak ukuran dan perilaku header serta validasi resolusi satu header per halaman.",
+      "Menetapkan kontrak BottomAction eksplisit untuk seluruh halaman standalone.",
+      "Mengaktifkan BottomAction pada product-detail, cart, dan checkout serta menonaktifkannya pada notifications.",
+      "Menegaskan bahwa BottomAction berada di luar MainContent dan hanya merender komponen halaman yang aktif.",
+      "Memperjelas aksi utama CheckoutSummary tanpa menambahkan alur bisnis baru."
     ]
   },
   "appLayout": {
@@ -153,7 +157,8 @@
           "component": "BottomAction",
           "position": "bottom",
           "contentSource": "page.layoutSlots.bottom",
-          "visibility": "when-page-content-defined-and-enabled"
+          "visibility": "when-enabled-and-component-defined",
+          "outsideScrollableContent": true
         }
       }
     }
@@ -247,7 +252,7 @@
       "HeaderSlot": "Slot header global di luar area scroll.",
       "BottomSlot": "Slot bawah global di luar area scroll.",
       "BottomNavigation": "Navigasi bawah untuk berpindah di antara halaman dengan layout main.",
-      "BottomAction": "Area aksi bawah untuk halaman dengan layout standalone; isi aksi ditentukan oleh kebutuhan halaman tanpa menampilkan BottomNavigation.",
+      "BottomAction": "Slot aksi bawah global untuk halaman standalone. Hanya merender komponen yang ditentukan page.layoutSlots.bottom ketika enabled bernilai true; berada di luar area scroll MainContent.",
       "PageHeader": "Header default untuk seluruh halaman; mengambil judul dari page.title dan menampilkan tombol kembali sesuai konfigurasi layout. Jika page.layoutSlots.header menyediakan override, komponen default digantikan dan tidak dirender bersamaan."
     },
     "shared": {
@@ -477,7 +482,8 @@
               "buy-now"
             ],
             "sticky": true
-          }
+          },
+          "enabled": true
         }
       }
     },
@@ -513,7 +519,8 @@
           "component": "CartSummary",
           "config": {
             "showCheckoutAction": true
-          }
+          },
+          "enabled": true
         }
       }
     },
@@ -563,8 +570,10 @@
               "shipping",
               "discount",
               "service-fee"
-            ]
-          }
+            ],
+            "showPlaceOrderAction": true
+          },
+          "enabled": true
         }
       }
     },
@@ -655,7 +664,11 @@
       "Header layout main tidak menampilkan tombol kembali; header layout standalone menampilkan tombol kembali.",
       "Page override header menggunakan mode replace sehingga tidak terjadi render ganda dengan PageHeader.",
       "HomeHeader menggantikan PageHeader pada halaman home.",
-      "Header memiliki flex 0 0 auto, lebar 100%, dan tetap berada di luar area scroll MainContent."
+      "Header memiliki flex 0 0 auto, lebar 100%, dan tetap berada di luar area scroll MainContent.",
+      "BottomAction standalone hanya merender komponen halaman yang aktif melalui page.layoutSlots.bottom.enabled.",
+      "BottomAction harus berada di luar MainContent dan tidak ikut scrolling.",
+      "Halaman notifications tidak menampilkan BottomAction karena enabled bernilai false.",
+      "Halaman product-detail, cart, dan checkout masing-masing mengaktifkan ProductActionBar, CartSummary, dan CheckoutSummary."
     ],
     "header": {
       "resolvedExactlyOnePerPage": true,
@@ -681,6 +694,40 @@
         "HomeHeader hanya dirender pada halaman home dan menggantikan PageHeader.",
         "Header berada di luar MainContent dan tidak ikut scroll.",
         "Tinggi header mengikuti konten komponen; tidak boleh dipaksakan menjadi satu tinggi tetap global."
+      ]
+    },
+    "bottomAction": {
+      "layout": "standalone",
+      "slotComponent": "BottomAction",
+      "contentSource": "page.layoutSlots.bottom",
+      "visibility": "enabled-and-component-defined",
+      "outsideScrollableContent": true,
+      "pageRules": {
+        "product-detail": {
+          "enabled": true,
+          "component": "ProductActionBar"
+        },
+        "cart": {
+          "enabled": true,
+          "component": "CartSummary"
+        },
+        "checkout": {
+          "enabled": true,
+          "component": "CheckoutSummary"
+        },
+        "notifications": {
+          "enabled": false,
+          "component": null
+        }
+      },
+      "rules": [
+        "Seluruh halaman standalone menggunakan satu BottomAction global melalui AppLayout.",
+        "BottomAction hanya merender komponen yang didefinisikan pada page.layoutSlots.bottom ketika enabled bernilai true.",
+        "Halaman dengan enabled false tidak merender BottomAction maupun slot kosong.",
+        "BottomAction berada di luar MainContent dan tidak ikut scrolling.",
+        "Komponen halaman tidak boleh membuat root bottom bar tambahan.",
+        "BottomAction tidak boleh mengurangi kemampuan MainContent untuk scroll dan mengisi ruang yang tersedia.",
+        "CheckoutSummary menampilkan rincian biaya dan aksi utama penyelesaian checkout sesuai alur checkout yang telah ditetapkan."
       ]
     }
   }
