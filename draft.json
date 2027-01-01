@@ -31,11 +31,13 @@
   "layouts": {
     "main": {
       "id": "main",
-      "description": "Layout halaman utama dengan navigasi bawah.",
+      "description": "Layout halaman utama yang menggunakan BottomNavigation.",
       "shell": {
         "bottomNavigation": true,
         "contentScrollable": true,
-        "header": "page-defined"
+        "header": "page-defined",
+        "bottomAction": false,
+        "bottomNavigationComponent": "BottomNavigation"
       },
       "navigationItems": [
         "home",
@@ -46,11 +48,14 @@
     },
     "standalone": {
       "id": "standalone",
-      "description": "Layout halaman mandiri tanpa navigasi bawah.",
+      "description": "Layout halaman mandiri yang menggunakan BottomAction dan tidak menampilkan BottomNavigation.",
       "shell": {
         "bottomNavigation": false,
         "contentScrollable": true,
-        "header": "back"
+        "header": "back",
+        "bottomAction": true,
+        "bottomActionComponent": "BottomAction",
+        "bottomActionContent": "page-defined"
       }
     }
   },
@@ -166,7 +171,9 @@
     "PaymentMethods": "Pilihan metode pembayaran.",
     "CheckoutSummary": "Rincian biaya checkout.",
     "PaymentInstructions": "Konfirmasi atau instruksi pembayaran.",
-    "NotificationList": "Daftar pembaruan status pesanan dan informasi promosi."
+    "NotificationList": "Daftar pembaruan status pesanan dan informasi promosi.",
+    "BottomNavigation": "Navigasi bawah untuk berpindah di antara halaman dengan layout main.",
+    "BottomAction": "Area aksi bawah untuk halaman dengan layout standalone; isi aksi ditentukan oleh kebutuhan halaman tanpa menampilkan BottomNavigation."
   },
   "pages": {
     "home": {
@@ -528,7 +535,9 @@
       "Setiap page harus menggunakan layout yang terdaftar.",
       "Setiap section component harus terdaftar di componentRegistry.",
       "Setiap section ID harus unik dalam satu halaman.",
-      "Jumlah halaman harus sama dengan specification.pageCount."
+      "Jumlah halaman harus sama dengan specification.pageCount.",
+      "Layout main wajib menggunakan BottomNavigation dan tidak menggunakan BottomAction.",
+      "Layout standalone wajib menggunakan BottomAction dan tidak menggunakan BottomNavigation."
     ]
   }
 }
