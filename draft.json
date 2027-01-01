@@ -1,7 +1,7 @@
 {
   "specification": {
     "name": "Modern Mobile E-Commerce",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "status": "frontend-prototype-specification",
     "locale": "id",
     "supportedLocales": [
@@ -24,7 +24,8 @@
         "Pertahankan tepat 8 halaman yang terdaftar dalam spesifikasi ini.",
         "Jangan menambahkan halaman, fitur, atau alur bisnis di luar cakupan draft versi 1.0.0.",
         "Gunakan definisi section dan komponen yang dapat digunakan ulang.",
-        "Spesifikasi ini mendefinisikan struktur frontend dan bukan kontrak API backend."
+        "Spesifikasi ini mendefinisikan struktur frontend dan bukan kontrak API backend.",
+        "Pendalaman requirement Profile tidak menambah page ID atau route global; Edit Profile direpresentasikan sebagai dedicated subview di dalam halaman profile agar batas delapan halaman tetap terjaga."
       ]
     },
     "changelog": [
@@ -43,7 +44,10 @@
       "Menetapkan kontrak BottomAction eksplisit untuk seluruh halaman standalone.",
       "Mengaktifkan BottomAction pada product-detail, cart, dan checkout serta menonaktifkannya pada notifications.",
       "Menegaskan bahwa BottomAction berada di luar MainContent dan hanya merender komponen halaman yang aktif.",
-      "Memperjelas aksi utama CheckoutSummary tanpa menambahkan alur bisnis baru."
+      "Memperjelas aksi utama CheckoutSummary tanpa menambahkan alur bisnis baru.",
+      "Menambahkan requirement Profile v1.0 secara terstruktur tanpa menambah jumlah halaman atau route global.",
+      "Mengganti section Profile generik dengan Profile Identity, Order Status Shortcuts, Account Menu, Help & Support, App Settings, dan Logout.",
+      "Menetapkan Guest dan Authenticated behavior, Edit Profile sebagai subview khusus di dalam halaman Profile, serta kontrak avatar, loading, dan section-level error."
     ]
   },
   "appLayout": {
@@ -287,7 +291,17 @@
       "PaymentMethods": "Pilihan metode pembayaran.",
       "CheckoutSummary": "Rincian biaya checkout.",
       "PaymentInstructions": "Konfirmasi atau instruksi pembayaran.",
-      "NotificationList": "Daftar pembaruan status pesanan dan informasi promosi."
+      "NotificationList": "Daftar pembaruan status pesanan dan informasi promosi.",
+      "ProfileIdentityCard": "Kartu identitas pengguna untuk Guest dan Authenticated, termasuk avatar, nama, kontak, serta akses edit profil atau Login/Register.",
+      "ProfileAvatar": "Avatar profil dengan dukungan upload foto dan fallback inisial.",
+      "OrderStatusShortcuts": "Empat shortcut status pesanan dalam satu baris horizontal dengan jumlah pesanan dari backend untuk pengguna terautentikasi.",
+      "AccountMenu": "Daftar datar delapan menu akun dengan visibilitas dan kebutuhan autentikasi sesuai status pengguna.",
+      "HelpAndSupport": "Akses terpisah ke Pusat Bantuan, Customer Service, dan FAQ.",
+      "AppSettings": "Daftar pengaturan bahasa, notifikasi, privasi dan keamanan, tentang aplikasi, syarat dan ketentuan, serta hapus cache.",
+      "LogoutAction": "Aksi logout yang memerlukan konfirmasi dan menangani hasil logout.",
+      "EditProfileView": "Dedicated subview di dalam halaman Profile untuk mengubah nama, email, nomor telepon, dan foto profil.",
+      "ProfileSectionSkeleton": "Placeholder loading untuk setiap section Profile.",
+      "ProfileSectionError": "Error state per section dengan aksi retry tanpa memuat ulang seluruh halaman."
     }
   },
   "pages": {
@@ -402,38 +416,533 @@
       },
       "sections": [
         {
-          "id": "profile-summary",
-          "type": "profile",
-          "component": "ProfileSummary"
-        },
-        {
-          "id": "order-history",
-          "type": "orders",
-          "component": "OrderHistory",
+          "id": "profile-identity-card",
+          "type": "profile-identity",
+          "component": "ProfileIdentityCard",
           "config": {
-            "statuses": [
-              "unpaid",
-              "packed",
-              "shipped",
-              "completed"
-            ]
+            "guest": {
+              "identityLabel": "Guest",
+              "showLoginRegisterActions": true,
+              "hidePrivateAccountData": true
+            },
+            "authenticated": {
+              "dataSource": "backend",
+              "showEditProfileAction": true
+            },
+            "fields": [
+              "avatar",
+              "user-name",
+              "user-contact"
+            ],
+            "accountVerification": {
+              "showBadge": false,
+              "showPrompt": false,
+              "showStatus": false
+            }
           }
         },
         {
-          "id": "saved-addresses",
-          "type": "address-list",
-          "component": "SavedAddresses"
+          "id": "order-status-shortcuts",
+          "type": "order-shortcuts",
+          "component": "OrderStatusShortcuts",
+          "config": {
+            "layout": "horizontal-icon-menu",
+            "columns": 4,
+            "statuses": [
+              {
+                "id": "unpaid",
+                "label": {
+                  "id": "Belum Bayar",
+                  "en": "Unpaid"
+                },
+                "icon": "wallet"
+              },
+              {
+                "id": "packed",
+                "label": {
+                  "id": "Diproses",
+                  "en": "Processing"
+                },
+                "icon": "package"
+              },
+              {
+                "id": "shipped",
+                "label": {
+                  "id": "Dikirim",
+                  "en": "Shipped"
+                },
+                "icon": "truck"
+              },
+              {
+                "id": "completed",
+                "label": {
+                  "id": "Selesai",
+                  "en": "Completed"
+                },
+                "icon": "check-circle"
+              }
+            ],
+            "authenticated": {
+              "countSource": "backend",
+              "showZeroCount": true
+            },
+            "guest": {
+              "visible": true,
+              "showPersonalOrderCount": false,
+              "action": "require-authentication"
+            }
+          }
         },
         {
-          "id": "profile-resources",
-          "type": "account-resources",
-          "component": "ProfileResources",
+          "id": "account-menu",
+          "type": "account-menu",
+          "component": "AccountMenu",
+          "config": {
+            "layout": "flat-list",
+            "showGroupHeadings": false,
+            "items": [
+              {
+                "id": "my-orders",
+                "label": {
+                  "id": "Pesanan Saya",
+                  "en": "My Orders"
+                },
+                "icon": "package",
+                "authenticationRequired": true
+              },
+              {
+                "id": "my-addresses",
+                "label": {
+                  "id": "Alamat Saya",
+                  "en": "My Addresses"
+                },
+                "icon": "map-pin",
+                "authenticationRequired": true
+              },
+              {
+                "id": "payment-methods",
+                "label": {
+                  "id": "Metode Pembayaran",
+                  "en": "Payment Methods"
+                },
+                "icon": "credit-card",
+                "authenticationRequired": true
+              },
+              {
+                "id": "wishlist",
+                "label": {
+                  "id": "Wishlist",
+                  "en": "Wishlist"
+                },
+                "icon": "heart",
+                "authenticationRequired": false,
+                "guestVisible": true,
+                "destination": "wishlist"
+              },
+              {
+                "id": "notifications",
+                "label": {
+                  "id": "Notifikasi",
+                  "en": "Notifications"
+                },
+                "icon": "bell",
+                "authenticationRequired": true
+              },
+              {
+                "id": "my-vouchers",
+                "label": {
+                  "id": "Voucher Saya",
+                  "en": "My Vouchers"
+                },
+                "icon": "ticket",
+                "authenticationRequired": true
+              },
+              {
+                "id": "my-reviews",
+                "label": {
+                  "id": "Ulasan Saya",
+                  "en": "My Reviews"
+                },
+                "icon": "star",
+                "authenticationRequired": true
+              },
+              {
+                "id": "account-settings",
+                "label": {
+                  "id": "Pengaturan Akun",
+                  "en": "Account Settings"
+                },
+                "icon": "settings",
+                "authenticationRequired": true
+              }
+            ],
+            "itemPresentation": [
+              "icon",
+              "label",
+              "navigation-indicator"
+            ],
+            "guestBehavior": "hide-authentication-required-items"
+          }
+        },
+        {
+          "id": "help-and-support",
+          "type": "help-support",
+          "component": "HelpAndSupport",
           "config": {
             "items": [
-              "vouchers",
-              "help-center"
+              {
+                "id": "help-center",
+                "label": {
+                  "id": "Pusat Bantuan",
+                  "en": "Help Center"
+                },
+                "access": "available-to-all"
+              },
+              {
+                "id": "customer-service",
+                "label": {
+                  "id": "Hubungi Customer Service",
+                  "en": "Contact Customer Service"
+                },
+                "access": "supported-communication-channel"
+              },
+              {
+                "id": "faq",
+                "label": {
+                  "id": "FAQ",
+                  "en": "FAQ"
+                },
+                "access": "available-to-all"
+              }
             ]
           }
+        },
+        {
+          "id": "app-settings",
+          "type": "app-settings",
+          "component": "AppSettings",
+          "config": {
+            "items": [
+              {
+                "id": "app-language",
+                "label": {
+                  "id": "Bahasa Aplikasi",
+                  "en": "App Language"
+                },
+                "behavior": "supported-locales-only"
+              },
+              {
+                "id": "notification-preferences",
+                "label": {
+                  "id": "Pengaturan Notifikasi",
+                  "en": "Notification Settings"
+                },
+                "behavior": "manage-notification-preferences"
+              },
+              {
+                "id": "privacy-security",
+                "label": {
+                  "id": "Privasi dan Keamanan",
+                  "en": "Privacy & Security"
+                },
+                "behavior": "show-relevant-settings-and-information"
+              },
+              {
+                "id": "about-app",
+                "label": {
+                  "id": "Tentang Aplikasi",
+                  "en": "About App"
+                },
+                "behavior": "show-app-identity-and-version"
+              },
+              {
+                "id": "terms",
+                "label": {
+                  "id": "Syarat dan Ketentuan",
+                  "en": "Terms & Conditions"
+                },
+                "behavior": "open-official-document"
+              },
+              {
+                "id": "clear-cache",
+                "label": {
+                  "id": "Hapus Cache",
+                  "en": "Clear Cache"
+                },
+                "behavior": "confirmation-required",
+                "preserve": [
+                  "account-data",
+                  "transaction-data",
+                  "order-data"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "logout-action",
+          "type": "account-action",
+          "component": "LogoutAction",
+          "config": {
+            "authenticatedOnly": true,
+            "confirmationRequired": true,
+            "onCancel": "keep-session",
+            "onConfirm": {
+              "action": "backend-logout",
+              "onSuccess": [
+                "clear-auth-session",
+                "show-profile-guest-mode"
+              ],
+              "onFailure": [
+                "show-error",
+                "preserve-current-session-state"
+              ]
+            }
+          }
+        }
+      ],
+      "subviews": {
+        "edit-profile": {
+          "id": "edit-profile",
+          "component": "EditProfileView",
+          "presentation": "dedicated-in-page-subview",
+          "title": {
+            "id": "Edit Profil",
+            "en": "Edit Profile"
+          },
+          "authenticationRequired": true,
+          "sections": [
+            {
+              "id": "avatar-editor",
+              "component": "ProfileAvatar",
+              "config": {
+                "mode": "upload"
+              }
+            },
+            {
+              "id": "full-name-input",
+              "component": "FullNameInput",
+              "validation": true
+            },
+            {
+              "id": "email-input",
+              "component": "EmailInput",
+              "validation": true
+            },
+            {
+              "id": "phone-number-input",
+              "component": "PhoneNumberInput",
+              "validation": true
+            },
+            {
+              "id": "validation-feedback",
+              "component": "ValidationFeedback"
+            }
+          ],
+          "bottomAction": {
+            "component": "SaveProfileAction",
+            "label": {
+              "id": "Simpan Profil",
+              "en": "Save Profile"
+            },
+            "saveSource": "backend",
+            "states": [
+              "idle",
+              "pending",
+              "success",
+              "error"
+            ]
+          },
+          "behavior": [
+            "Email dan nomor telepon mengikuti proses verifikasi yang ditentukan backend.",
+            "Profile Identity Card diperbarui hanya setelah penyimpanan berhasil.",
+            "Kegagalan penyimpanan menampilkan error dan mempertahankan input pengguna."
+          ]
+        }
+      },
+      "behavior": {
+        "guest": {
+          "visibleSections": [
+            "profile-identity-card",
+            "order-status-shortcuts",
+            "account-menu:wishlist",
+            "help-and-support",
+            "app-settings"
+          ],
+          "hiddenAccountMenuItems": [
+            "my-orders",
+            "my-addresses",
+            "payment-methods",
+            "notifications",
+            "my-vouchers",
+            "my-reviews",
+            "account-settings"
+          ],
+          "authenticationGate": "redirect-to-login-register",
+          "prohibitPrivateAccountAndTransactionData": true
+        },
+        "authenticated": {
+          "visibleSections": [
+            "profile-identity-card",
+            "order-status-shortcuts",
+            "account-menu",
+            "help-and-support",
+            "app-settings",
+            "logout-action"
+          ],
+          "orderCounts": "backend"
+        },
+        "avatar": {
+          "uploadSource": "device",
+          "storage": "backend-storage",
+          "fallback": "user-initials",
+          "fallbackOnImageLoadFailure": true,
+          "guestFallback": "default-avatar-or-guest-initials",
+          "validateFileType": true,
+          "validateFileSize": true,
+          "validationLimitsSource": "backend"
+        },
+        "loading": {
+          "strategy": "skeleton",
+          "scope": "section",
+          "sections": [
+            "profile-identity-card",
+            "order-status-shortcuts",
+            "account-menu",
+            "help-and-support",
+            "app-settings"
+          ],
+          "guestDoesNotWaitForPrivateAccountData": true
+        },
+        "error": {
+          "strategy": "section-level",
+          "retryScope": "failed-section-only",
+          "retryShowsLoadingState": true,
+          "retryFailure": "show-section-error-again",
+          "otherSectionsRemainUsable": true,
+          "doNotDisplayUnvalidatedPrivateData": true
+        }
+      },
+      "acceptanceCriteria": [
+        {
+          "id": "PF-001",
+          "requirement": "Profile mendukung Guest dan Authenticated.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-002",
+          "requirement": "Profile Identity Card menampilkan data sesuai status autentikasi.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-003",
+          "requirement": "Order Status Shortcuts menampilkan empat status dalam satu baris horizontal.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-004",
+          "requirement": "Guest tidak melihat jumlah atau data transaksi pribadi.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-005",
+          "requirement": "Account Menu memiliki delapan item dengan urutan yang ditetapkan.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-006",
+          "requirement": "Item yang memerlukan autentikasi tidak dapat diakses Guest.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-007",
+          "requirement": "Wishlist dapat diakses oleh Guest dan pengguna terautentikasi.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-008",
+          "requirement": "Edit Profile tersedia sebagai dedicated subview di dalam halaman Profile.",
+          "priority": "P1"
+        },
+        {
+          "id": "PF-009",
+          "requirement": "Avatar mendukung upload dan fallback inisial.",
+          "priority": "P1"
+        },
+        {
+          "id": "PF-010",
+          "requirement": "Logout menggunakan confirmation dialog.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-011",
+          "requirement": "Help & Support memiliki tiga menu terpisah.",
+          "priority": "P1"
+        },
+        {
+          "id": "PF-012",
+          "requirement": "App Settings memiliki enam menu.",
+          "priority": "P1"
+        },
+        {
+          "id": "PF-013",
+          "requirement": "Clear Cache tidak menghapus data akun, transaksi, atau pesanan.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-014",
+          "requirement": "Loading Profile menggunakan Skeleton Loading.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-015",
+          "requirement": "Error ditampilkan pada section yang gagal dimuat.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-016",
+          "requirement": "Header dan BottomNavigation tidak ikut scroll.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-017",
+          "requirement": "MainContent menjadi satu-satunya area scroll.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-018",
+          "requirement": "Profile responsif untuk viewport mobile.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-019",
+          "requirement": "Error ditampilkan per section, bukan sebagai full-page error.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-020",
+          "requirement": "Section lain tetap berfungsi ketika satu section gagal.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-021",
+          "requirement": "Retry hanya memuat ulang section terkait.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-022",
+          "requirement": "Retry menampilkan loading state pada section terkait.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-023",
+          "requirement": "Kegagalan retry menampilkan kembali error state.",
+          "priority": "P0"
+        },
+        {
+          "id": "PF-024",
+          "requirement": "Data sensitif tidak ditampilkan ketika gagal divalidasi.",
+          "priority": "P0"
         }
       ]
     },
@@ -668,7 +1177,14 @@
       "BottomAction standalone hanya merender komponen halaman yang aktif melalui page.layoutSlots.bottom.enabled.",
       "BottomAction harus berada di luar MainContent dan tidak ikut scrolling.",
       "Halaman notifications tidak menampilkan BottomAction karena enabled bernilai false.",
-      "Halaman product-detail, cart, dan checkout masing-masing mengaktifkan ProductActionBar, CartSummary, dan CheckoutSummary."
+      "Halaman product-detail, cart, dan checkout masing-masing mengaktifkan ProductActionBar, CartSummary, dan CheckoutSummary.",
+      "Halaman profile wajib mendefinisikan Profile Identity Card, Order Status Shortcuts, Account Menu, Help & Support, App Settings, dan Logout sesuai requirement Profile.",
+      "Order Status Shortcuts wajib menggunakan horizontal icon menu dengan empat status dan tidak menampilkan jumlah transaksi pribadi kepada Guest.",
+      "Account Menu wajib memiliki delapan item dalam flat list dengan visibilitas Guest sesuai konfigurasi profile.",
+      "Guest wajib dapat melihat Order Status Shortcuts tanpa data pribadi, Help & Support, App Settings, dan Wishlist.",
+      "Edit Profile wajib direpresentasikan sebagai dedicated subview di dalam profile dan tidak menambah page ID, route, atau pageCount global.",
+      "Profile wajib menggunakan Skeleton Loading dan Section-Level Error dengan retry terbatas pada section yang gagal.",
+      "Logout dan Clear Cache wajib menggunakan konfirmasi sebelum menjalankan aksi."
     ],
     "header": {
       "resolvedExactlyOnePerPage": true,
