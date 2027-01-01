@@ -1,7 +1,7 @@
 {
   "specification": {
     "name": "Modern Mobile E-Commerce",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "status": "frontend-prototype-specification",
     "locale": "id",
     "supportedLocales": [
@@ -35,7 +35,11 @@
       "Menstandarkan section type dan menghilangkan duplikasi section wishlist.",
       "Menetapkan satu AppLayout global untuk seluruh halaman.",
       "Menetapkan MainContent sebagai satu-satunya area scroll; header dan bottom slot tetap di luar area scroll.",
-      "Memisahkan konfigurasi layout main dan standalone dari definisi root layout global."
+      "Memisahkan konfigurasi layout main dan standalone dari definisi root layout global.",
+      "Menstandarkan PageHeader sebagai header default untuk seluruh halaman.",
+      "Menetapkan titleSource page.title dan visibilitas tombol kembali berdasarkan layout.",
+      "Menetapkan HomeHeader sebagai override yang menggantikan PageHeader pada halaman home.",
+      "Menambahkan kontrak ukuran dan perilaku header serta validasi resolusi satu header per halaman."
     ]
   },
   "appLayout": {
@@ -87,7 +91,19 @@
       "Hanya MainContent yang menangani scrolling konten halaman.",
       "Layout variant tidak boleh mendefinisikan root shell atau root wrapper tambahan.",
       "Rantai elemen ancestor harus menyediakan tinggi terdefinisi agar height 100% dapat dihitung."
-    ]
+    ],
+    "headerLayout": {
+      "width": "100%",
+      "flex": "0 0 auto",
+      "position": "relative",
+      "zIndex": 10,
+      "boxSizing": "border-box",
+      "height": "content-driven",
+      "constraints": [
+        "Header tidak memiliki tinggi global tetap; tinggi mengikuti komponen header yang dirender.",
+        "Header tidak ikut scroll bersama MainContent."
+      ]
+    }
   },
   "layouts": {
     "main": {
@@ -96,9 +112,13 @@
       "appLayout": "AppLayout",
       "slots": {
         "header": {
-          "source": "page.layoutSlots.header",
+          "component": "PageHeader",
+          "titleSource": "page.title",
+          "showBackButton": false,
+          "overrideSource": "page.layoutSlots.header",
+          "overrideMode": "replace",
           "position": "top",
-          "optional": true
+          "optional": false
         },
         "content": {
           "component": "MainContent",
@@ -119,8 +139,10 @@
       "slots": {
         "header": {
           "component": "PageHeader",
+          "titleSource": "page.title",
+          "showBackButton": true,
           "position": "top",
-          "showBackButton": true
+          "optional": false
         },
         "content": {
           "component": "MainContent",
@@ -226,7 +248,7 @@
       "BottomSlot": "Slot bawah global di luar area scroll.",
       "BottomNavigation": "Navigasi bawah untuk berpindah di antara halaman dengan layout main.",
       "BottomAction": "Area aksi bawah untuk halaman dengan layout standalone; isi aksi ditentukan oleh kebutuhan halaman tanpa menampilkan BottomNavigation.",
-      "PageHeader": "Header halaman standalone dengan kontrol kembali dan judul halaman."
+      "PageHeader": "Header default untuk seluruh halaman; mengambil judul dari page.title dan menampilkan tombol kembali sesuai konfigurasi layout. Jika page.layoutSlots.header menyediakan override, komponen default digantikan dan tidak dirender bersamaan."
     },
     "shared": {
       "QuantitySelector": "Kontrol jumlah barang.",
@@ -273,7 +295,8 @@
       },
       "layoutSlots": {
         "header": {
-          "component": "HomeHeader"
+          "component": "HomeHeader",
+          "overrideMode": "replace"
         }
       },
       "sections": [
@@ -626,7 +649,39 @@
       "Layout main dan standalone hanya boleh mengatur konfigurasi slot serta wajib mereferensikan AppLayout.",
       "BottomNavigation hanya digunakan oleh layout main; BottomAction hanya digunakan oleh layout standalone.",
       "BottomAction hanya ditampilkan jika halaman mendefinisikan konten bottom yang aktif; halaman tanpa aksi bawah tidak menampilkan slot kosong.",
-      "Komponen header halaman harus ditempatkan pada header slot atau konten halaman, tidak boleh dirender ganda."
-    ]
+      "Komponen header halaman harus ditempatkan pada header slot atau konten halaman, tidak boleh dirender ganda.",
+      "Setiap halaman wajib menyelesaikan tepat satu header melalui PageHeader default atau override halaman.",
+      "PageHeader wajib menggunakan page.title sebagai sumber judul.",
+      "Header layout main tidak menampilkan tombol kembali; header layout standalone menampilkan tombol kembali.",
+      "Page override header menggunakan mode replace sehingga tidak terjadi render ganda dengan PageHeader.",
+      "HomeHeader menggantikan PageHeader pada halaman home.",
+      "Header memiliki flex 0 0 auto, lebar 100%, dan tetap berada di luar area scroll MainContent."
+    ],
+    "header": {
+      "resolvedExactlyOnePerPage": true,
+      "defaultComponent": "PageHeader",
+      "titleSource": "page.title",
+      "main": {
+        "showBackButton": false
+      },
+      "standalone": {
+        "showBackButton": true
+      },
+      "pageOverride": {
+        "source": "page.layoutSlots.header",
+        "mode": "replace",
+        "homeComponent": "HomeHeader"
+      },
+      "rules": [
+        "Setiap halaman harus menyelesaikan tepat satu komponen header melalui default layout atau page override.",
+        "PageHeader mengambil judul dari page.title sesuai locale aktif.",
+        "Layout main menampilkan PageHeader tanpa tombol kembali.",
+        "Layout standalone menampilkan PageHeader dengan tombol kembali.",
+        "Override page.layoutSlots.header menggantikan PageHeader, bukan menambah header kedua.",
+        "HomeHeader hanya dirender pada halaman home dan menggantikan PageHeader.",
+        "Header berada di luar MainContent dan tidak ikut scroll.",
+        "Tinggi header mengikuti konten komponen; tidak boleh dipaksakan menjadi satu tinggi tetap global."
+      ]
+    }
   }
 }
