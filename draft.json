@@ -1,7 +1,7 @@
 {
   "specification": {
     "name": "Modern Mobile E-Commerce",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "status": "frontend-prototype-specification",
     "locale": "id",
     "supportedLocales": [
@@ -32,26 +32,78 @@
       "Mengelompokkan component registry berdasarkan tanggung jawab.",
       "Menstandarkan layout shell dan slot header, content, serta bottom.",
       "Memisahkan data states dan interaction states.",
-      "Menstandarkan section type dan menghilangkan duplikasi section wishlist."
+      "Menstandarkan section type dan menghilangkan duplikasi section wishlist.",
+      "Menetapkan satu AppLayout global untuk seluruh halaman.",
+      "Menetapkan MainContent sebagai satu-satunya area scroll; header dan bottom slot tetap di luar area scroll.",
+      "Memisahkan konfigurasi layout main dan standalone dari definisi root layout global."
+    ]
+  },
+  "appLayout": {
+    "component": "AppLayout",
+    "description": "Satu root layout global yang digunakan oleh seluruh halaman.",
+    "root": {
+      "width": "100%",
+      "height": "100%",
+      "maxWidth": "500px",
+      "display": "flex",
+      "flexDirection": "column",
+      "overflow": "hidden",
+      "position": "relative",
+      "boxSizing": "border-box",
+      "marginInline": "auto"
+    },
+    "structure": [
+      "HeaderSlot",
+      "MainContent",
+      "BottomSlot"
+    ],
+    "slots": {
+      "header": {
+        "position": "top",
+        "outsideScrollableContent": true,
+        "optional": true
+      },
+      "content": {
+        "component": "MainContent",
+        "position": "middle"
+      },
+      "bottom": {
+        "position": "bottom",
+        "outsideScrollableContent": true,
+        "optional": true
+      }
+    },
+    "mainContent": {
+      "component": "MainContent",
+      "flex": "1 1 0%",
+      "minHeight": "0",
+      "minWidth": "0",
+      "overflowY": "auto",
+      "overflowX": "hidden"
+    },
+    "constraints": [
+      "AppLayout adalah satu-satunya root layout untuk seluruh halaman.",
+      "HeaderSlot dan BottomSlot tidak termasuk area scroll MainContent.",
+      "Hanya MainContent yang menangani scrolling konten halaman.",
+      "Layout variant tidak boleh mendefinisikan root shell atau root wrapper tambahan.",
+      "Rantai elemen ancestor harus menyediakan tinggi terdefinisi agar height 100% dapat dihitung."
     ]
   },
   "layouts": {
     "main": {
       "id": "main",
-      "description": "Layout utama dengan area konten yang dapat di-scroll dan BottomNavigation tetap di bawah.",
-      "shell": {
-        "type": "app-shell",
-        "contentScrollable": true,
-        "headerMode": "page-defined"
-      },
+      "description": "Varian AppLayout untuk empat halaman utama.",
+      "appLayout": "AppLayout",
       "slots": {
         "header": {
-          "component": "page-defined",
-          "position": "top"
+          "source": "page.layoutSlots.header",
+          "position": "top",
+          "optional": true
         },
         "content": {
-          "scrollable": true,
-          "position": "middle"
+          "component": "MainContent",
+          "source": "page.sections",
+          "scrollable": true
         },
         "bottom": {
           "component": "BottomNavigation",
@@ -62,12 +114,8 @@
     },
     "standalone": {
       "id": "standalone",
-      "description": "Layout mandiri dengan header kembali, konten yang dapat di-scroll, dan BottomAction di bagian bawah.",
-      "shell": {
-        "type": "app-shell",
-        "contentScrollable": true,
-        "headerMode": "back"
-      },
+      "description": "Varian AppLayout untuk halaman mandiri dengan header kembali dan aksi bawah yang ditentukan halaman.",
+      "appLayout": "AppLayout",
       "slots": {
         "header": {
           "component": "PageHeader",
@@ -75,13 +123,15 @@
           "showBackButton": true
         },
         "content": {
-          "scrollable": true,
-          "position": "middle"
+          "component": "MainContent",
+          "source": "page.sections",
+          "scrollable": true
         },
         "bottom": {
           "component": "BottomAction",
           "position": "bottom",
-          "contentSource": "page"
+          "contentSource": "page.layoutSlots.bottom",
+          "visibility": "when-page-content-defined-and-enabled"
         }
       }
     }
@@ -170,6 +220,10 @@
   },
   "componentRegistry": {
     "layouts": {
+      "AppLayout": "Root layout global tunggal untuk seluruh halaman; mengatur HeaderSlot, MainContent, dan BottomSlot.",
+      "MainContent": "Area konten fleksibel dan scrollable yang menampung seluruh section halaman.",
+      "HeaderSlot": "Slot header global di luar area scroll.",
+      "BottomSlot": "Slot bawah global di luar area scroll.",
       "BottomNavigation": "Navigasi bawah untuk berpindah di antara halaman dengan layout main.",
       "BottomAction": "Area aksi bawah untuk halaman dengan layout standalone; isi aksi ditentukan oleh kebutuhan halaman tanpa menampilkan BottomNavigation.",
       "PageHeader": "Header halaman standalone dengan kontrol kembali dan judul halaman."
@@ -217,12 +271,12 @@
         "id": "Beranda",
         "en": "Home"
       },
-      "sections": [
-        {
-          "id": "home-header",
-          "type": "header",
+      "layoutSlots": {
+        "header": {
           "component": "HomeHeader"
-        },
+        }
+      },
+      "sections": [
         {
           "id": "product-search",
           "type": "search",
@@ -510,7 +564,12 @@
             ]
           }
         }
-      ]
+      ],
+      "layoutSlots": {
+        "bottom": {
+          "enabled": false
+        }
+      }
     }
   },
   "uiStates": {
@@ -547,6 +606,7 @@
       "main",
       "standalone"
     ],
+    "requiredGlobalLayout": "AppLayout",
     "rules": [
       "Setiap page ID harus unik dan sama dengan key pada pages.",
       "Setiap page harus memiliki tepat satu route pada navigation.routes.",
@@ -558,7 +618,15 @@
       "Jumlah halaman harus sama dengan specification.pageCount.",
       "Layout main wajib menggunakan BottomNavigation dan tidak menggunakan BottomAction.",
       "Layout standalone wajib menggunakan BottomAction dan tidak menggunakan BottomNavigation.",
-      "Parameter dinamis pada route harus didefinisikan dan tervalidasi pada navigation.routes."
+      "Parameter dinamis pada route harus didefinisikan dan tervalidasi pada navigation.routes.",
+      "Seluruh halaman wajib dirender di dalam satu AppLayout global; tidak boleh ada root layout terpisah per varian atau halaman.",
+      "AppLayout root wajib memiliki width 100%, height 100%, maxWidth 500px, display flex, flexDirection column, overflow hidden, dan position relative.",
+      "MainContent wajib menjadi satu-satunya area scroll dengan flex 1, minHeight 0, overflowY auto, dan overflowX hidden.",
+      "HeaderSlot dan BottomSlot wajib berada di luar MainContent dan tidak ikut scroll.",
+      "Layout main dan standalone hanya boleh mengatur konfigurasi slot serta wajib mereferensikan AppLayout.",
+      "BottomNavigation hanya digunakan oleh layout main; BottomAction hanya digunakan oleh layout standalone.",
+      "BottomAction hanya ditampilkan jika halaman mendefinisikan konten bottom yang aktif; halaman tanpa aksi bawah tidak menampilkan slot kosong.",
+      "Komponen header halaman harus ditempatkan pada header slot atau konten halaman, tidak boleh dirender ganda."
     ]
   }
 }
