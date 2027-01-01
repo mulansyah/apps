@@ -1,7 +1,7 @@
 {
   "specification": {
     "name": "Modern Mobile E-Commerce",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "status": "frontend-prototype-specification",
     "locale": "id",
     "supportedLocales": [
@@ -26,36 +26,63 @@
         "Gunakan definisi section dan komponen yang dapat digunakan ulang.",
         "Spesifikasi ini mendefinisikan struktur frontend dan bukan kontrak API backend."
       ]
-    }
+    },
+    "changelog": [
+      "Memisahkan sumber route dari definisi halaman.",
+      "Mengelompokkan component registry berdasarkan tanggung jawab.",
+      "Menstandarkan layout shell dan slot header, content, serta bottom.",
+      "Memisahkan data states dan interaction states.",
+      "Menstandarkan section type dan menghilangkan duplikasi section wishlist."
+    ]
   },
   "layouts": {
     "main": {
       "id": "main",
-      "description": "Layout halaman utama yang menggunakan BottomNavigation.",
+      "description": "Layout utama dengan area konten yang dapat di-scroll dan BottomNavigation tetap di bawah.",
       "shell": {
-        "bottomNavigation": true,
+        "type": "app-shell",
         "contentScrollable": true,
-        "header": "page-defined",
-        "bottomAction": false,
-        "bottomNavigationComponent": "BottomNavigation"
+        "headerMode": "page-defined"
       },
-      "navigationItems": [
-        "home",
-        "explore",
-        "wishlist",
-        "profile"
-      ]
+      "slots": {
+        "header": {
+          "component": "page-defined",
+          "position": "top"
+        },
+        "content": {
+          "scrollable": true,
+          "position": "middle"
+        },
+        "bottom": {
+          "component": "BottomNavigation",
+          "position": "bottom",
+          "contentSource": "navigation.bottomNavigation"
+        }
+      }
     },
     "standalone": {
       "id": "standalone",
-      "description": "Layout halaman mandiri yang menggunakan BottomAction dan tidak menampilkan BottomNavigation.",
+      "description": "Layout mandiri dengan header kembali, konten yang dapat di-scroll, dan BottomAction di bagian bawah.",
       "shell": {
-        "bottomNavigation": false,
+        "type": "app-shell",
         "contentScrollable": true,
-        "header": "back",
-        "bottomAction": true,
-        "bottomActionComponent": "BottomAction",
-        "bottomActionContent": "page-defined"
+        "headerMode": "back"
+      },
+      "slots": {
+        "header": {
+          "component": "PageHeader",
+          "position": "top",
+          "showBackButton": true
+        },
+        "content": {
+          "scrollable": true,
+          "position": "middle"
+        },
+        "bottom": {
+          "component": "BottomAction",
+          "position": "bottom",
+          "contentSource": "page"
+        }
       }
     }
   },
@@ -67,32 +94,28 @@
         "label": {
           "id": "Beranda",
           "en": "Home"
-        },
-        "route": "/"
+        }
       },
       {
         "pageId": "explore",
         "label": {
           "id": "Jelajah",
           "en": "Explore"
-        },
-        "route": "/explore"
+        }
       },
       {
         "pageId": "wishlist",
         "label": {
           "id": "Favorit",
           "en": "Wishlist"
-        },
-        "route": "/wishlist"
+        }
       },
       {
         "pageId": "profile",
         "label": {
           "id": "Profil",
           "en": "Profile"
-        },
-        "route": "/profile"
+        }
       }
     ],
     "routes": [
@@ -121,7 +144,11 @@
         "path": "/products/:id",
         "layout": "standalone",
         "params": [
-          "id"
+          {
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
         ]
       },
       {
@@ -142,43 +169,49 @@
     ]
   },
   "componentRegistry": {
-    "HomeHeader": "Header beranda yang menampilkan lokasi pengiriman, akses notifikasi, dan akses keranjang.",
-    "ProductSearch": "Kolom pencarian produk beserta akses filter.",
-    "PromoCarousel": "Carousel banner promosi.",
-    "CategoryMenu": "Daftar kategori produk dalam tampilan horizontal.",
-    "FlashSale": "Daftar produk flash sale dengan countdown.",
-    "ProductGrid": "Grid produk rekomendasi atau terlaris.",
-    "CategoryList": "Daftar kategori lengkap.",
-    "ProductResults": "Daftar hasil pencarian atau katalog produk.",
-    "ProductFilters": "Kontrol filter dan pengurutan produk.",
-    "WishlistProducts": "Daftar produk yang disimpan pengguna.",
-    "ProfileSummary": "Informasi pengguna dan akses pengaturan akun.",
-    "OrderHistory": "Riwayat dan status pelacakan pesanan.",
-    "SavedAddresses": "Daftar alamat pengguna yang tersimpan.",
-    "ProfileResources": "Akses voucher dan pusat bantuan.",
-    "ProductGallery": "Galeri foto dan video produk.",
-    "ProductInformation": "Nama, harga, diskon, rating, dan ulasan produk.",
-    "ProductVariants": "Pilihan varian produk.",
-    "ProductDescription": "Deskripsi dan spesifikasi produk.",
-    "SellerInformation": "Informasi toko atau penjual.",
-    "ProductActionBar": "Aksi chat, wishlist, tambah ke keranjang, dan beli langsung.",
-    "CartItems": "Daftar produk keranjang dengan pilihan checkbox.",
-    "QuantitySelector": "Kontrol jumlah barang.",
-    "VoucherInput": "Input kode promo atau voucher.",
-    "CartSummary": "Ringkasan harga dan akses checkout.",
-    "CheckoutAddress": "Alamat pengiriman untuk checkout.",
-    "ShippingOptions": "Pilihan kurir dan estimasi tiba.",
-    "PaymentMethods": "Pilihan metode pembayaran.",
-    "CheckoutSummary": "Rincian biaya checkout.",
-    "PaymentInstructions": "Konfirmasi atau instruksi pembayaran.",
-    "NotificationList": "Daftar pembaruan status pesanan dan informasi promosi.",
-    "BottomNavigation": "Navigasi bawah untuk berpindah di antara halaman dengan layout main.",
-    "BottomAction": "Area aksi bawah untuk halaman dengan layout standalone; isi aksi ditentukan oleh kebutuhan halaman tanpa menampilkan BottomNavigation."
+    "layouts": {
+      "BottomNavigation": "Navigasi bawah untuk berpindah di antara halaman dengan layout main.",
+      "BottomAction": "Area aksi bawah untuk halaman dengan layout standalone; isi aksi ditentukan oleh kebutuhan halaman tanpa menampilkan BottomNavigation.",
+      "PageHeader": "Header halaman standalone dengan kontrol kembali dan judul halaman."
+    },
+    "shared": {
+      "QuantitySelector": "Kontrol jumlah barang.",
+      "VoucherInput": "Input kode promo atau voucher."
+    },
+    "pages": {
+      "HomeHeader": "Header beranda yang menampilkan lokasi pengiriman, akses notifikasi, dan akses keranjang.",
+      "ProductSearch": "Kolom pencarian produk beserta akses filter.",
+      "PromoCarousel": "Carousel banner promosi.",
+      "CategoryMenu": "Daftar kategori produk dalam tampilan horizontal.",
+      "FlashSale": "Daftar produk flash sale dengan countdown.",
+      "ProductGrid": "Grid produk rekomendasi atau terlaris.",
+      "CategoryList": "Daftar kategori lengkap.",
+      "ProductResults": "Daftar hasil pencarian atau katalog produk.",
+      "ProductFilters": "Kontrol filter dan pengurutan produk.",
+      "WishlistProducts": "Daftar produk yang disimpan pengguna.",
+      "ProfileSummary": "Informasi pengguna dan akses pengaturan akun.",
+      "OrderHistory": "Riwayat dan status pelacakan pesanan.",
+      "SavedAddresses": "Daftar alamat pengguna yang tersimpan.",
+      "ProfileResources": "Akses voucher dan pusat bantuan.",
+      "ProductGallery": "Galeri foto dan video produk.",
+      "ProductInformation": "Nama, harga, diskon, rating, dan ulasan produk.",
+      "ProductVariants": "Pilihan varian produk.",
+      "ProductDescription": "Deskripsi dan spesifikasi produk.",
+      "SellerInformation": "Informasi toko atau penjual.",
+      "ProductActionBar": "Aksi chat, wishlist, tambah ke keranjang, dan beli langsung.",
+      "CartItems": "Daftar produk keranjang dengan pilihan checkbox.",
+      "CartSummary": "Ringkasan harga dan akses checkout.",
+      "CheckoutAddress": "Alamat pengiriman untuk checkout.",
+      "ShippingOptions": "Pilihan kurir dan estimasi tiba.",
+      "PaymentMethods": "Pilihan metode pembayaran.",
+      "CheckoutSummary": "Rincian biaya checkout.",
+      "PaymentInstructions": "Konfirmasi atau instruksi pembayaran.",
+      "NotificationList": "Daftar pembaruan status pesanan dan informasi promosi."
+    }
   },
   "pages": {
     "home": {
       "id": "home",
-      "route": "/",
       "layout": "main",
       "title": {
         "id": "Beranda",
@@ -202,7 +235,7 @@
         },
         {
           "id": "category-menu",
-          "type": "category-list",
+          "type": "category",
           "component": "CategoryMenu",
           "config": {
             "orientation": "horizontal"
@@ -210,7 +243,7 @@
         },
         {
           "id": "flash-sale",
-          "type": "product-promotion",
+          "type": "promotion",
           "component": "FlashSale",
           "config": {
             "showCountdown": true
@@ -228,7 +261,6 @@
     },
     "explore": {
       "id": "explore",
-      "route": "/explore",
       "layout": "main",
       "title": {
         "id": "Jelajah & Katalog",
@@ -237,7 +269,7 @@
       "sections": [
         {
           "id": "all-categories",
-          "type": "category-list",
+          "type": "category",
           "component": "CategoryList"
         },
         {
@@ -261,7 +293,6 @@
     },
     "wishlist": {
       "id": "wishlist",
-      "route": "/wishlist",
       "layout": "main",
       "title": {
         "id": "Wishlist / Favorit",
@@ -271,21 +302,17 @@
         {
           "id": "wishlist-products",
           "type": "product-list",
-          "component": "WishlistProducts"
-        },
-        {
-          "id": "move-to-cart",
-          "type": "product-action",
           "component": "WishlistProducts",
           "config": {
-            "action": "move-to-cart"
+            "actions": [
+              "move-to-cart"
+            ]
           }
         }
       ]
     },
     "profile": {
       "id": "profile",
-      "route": "/profile",
       "layout": "main",
       "title": {
         "id": "Profil & Akun",
@@ -330,14 +357,7 @@
     },
     "product-detail": {
       "id": "product-detail",
-      "route": "/products/:id",
       "layout": "standalone",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true
-        }
-      },
       "title": {
         "id": "Detail Produk",
         "en": "Product Detail"
@@ -345,17 +365,17 @@
       "sections": [
         {
           "id": "product-gallery",
-          "type": "media-gallery",
+          "type": "media",
           "component": "ProductGallery"
         },
         {
           "id": "product-information",
-          "type": "product-information",
+          "type": "product",
           "component": "ProductInformation"
         },
         {
           "id": "product-variants",
-          "type": "product-variants",
+          "type": "variants",
           "component": "ProductVariants"
         },
         {
@@ -365,12 +385,12 @@
         },
         {
           "id": "seller-information",
-          "type": "seller-information",
+          "type": "seller",
           "component": "SellerInformation"
-        },
-        {
-          "id": "product-action-bar",
-          "type": "sticky-actions",
+        }
+      ],
+      "layoutSlots": {
+        "bottom": {
           "component": "ProductActionBar",
           "config": {
             "actions": [
@@ -382,11 +402,10 @@
             "sticky": true
           }
         }
-      ]
+      }
     },
     "cart": {
       "id": "cart",
-      "route": "/cart",
       "layout": "standalone",
       "title": {
         "id": "Keranjang Belanja",
@@ -403,27 +422,26 @@
         },
         {
           "id": "quantity-selector",
-          "type": "quantity-control",
+          "type": "quantity",
           "component": "QuantitySelector"
         },
         {
           "id": "voucher-input",
-          "type": "voucher-input",
+          "type": "voucher",
           "component": "VoucherInput"
-        },
-        {
-          "id": "cart-summary",
-          "type": "order-summary",
+        }
+      ],
+      "layoutSlots": {
+        "bottom": {
           "component": "CartSummary",
           "config": {
             "showCheckoutAction": true
           }
         }
-      ]
+      }
     },
     "checkout": {
       "id": "checkout",
-      "route": "/checkout",
       "layout": "standalone",
       "title": {
         "id": "Checkout & Pembayaran",
@@ -432,12 +450,12 @@
       "sections": [
         {
           "id": "checkout-address",
-          "type": "shipping-address",
+          "type": "address",
           "component": "CheckoutAddress"
         },
         {
           "id": "shipping-options",
-          "type": "shipping-options",
+          "type": "shipping",
           "component": "ShippingOptions"
         },
         {
@@ -454,8 +472,13 @@
           }
         },
         {
-          "id": "checkout-summary",
-          "type": "order-summary",
+          "id": "payment-instructions",
+          "type": "payment-instructions",
+          "component": "PaymentInstructions"
+        }
+      ],
+      "layoutSlots": {
+        "bottom": {
           "component": "CheckoutSummary",
           "config": {
             "costItems": [
@@ -465,17 +488,11 @@
               "service-fee"
             ]
           }
-        },
-        {
-          "id": "payment-instructions",
-          "type": "payment-instructions",
-          "component": "PaymentInstructions"
         }
-      ]
+      }
     },
     "notifications": {
       "id": "notifications",
-      "route": "/notifications",
       "layout": "standalone",
       "title": {
         "id": "Notifikasi",
@@ -497,29 +514,26 @@
     }
   },
   "uiStates": {
-    "dataDrivenSections": [
+    "dataStates": [
       "loading",
       "success",
       "empty",
       "error"
     ],
-    "interactionFeedback": [
+    "interactionStates": [
       "idle",
       "pending",
       "success",
       "error"
     ],
-    "note": "State di atas merupakan standar representasi UI; implementasi detail mengikuti kebutuhan masing-masing komponen tanpa menambah fitur bisnis."
+    "note": "State merupakan standar representasi UI; implementasi detail mengikuti kebutuhan komponen tanpa menambah fitur bisnis."
   },
   "validation": {
-    "pageCountMustEqual": 8,
-    "layoutIds": [
-      "main",
-      "standalone"
-    ],
+    "pageCount": {
+      "equals": 8
+    },
     "requiredPageFields": [
       "id",
-      "route",
       "layout",
       "title",
       "sections"
@@ -529,15 +543,22 @@
       "type",
       "component"
     ],
+    "requiredLayoutIds": [
+      "main",
+      "standalone"
+    ],
     "rules": [
-      "Setiap page ID harus unik.",
-      "Setiap route harus unik kecuali route dinamis yang secara eksplisit didefinisikan.",
+      "Setiap page ID harus unik dan sama dengan key pada pages.",
+      "Setiap page harus memiliki tepat satu route pada navigation.routes.",
+      "Setiap route.pageId harus merujuk ke page yang terdaftar.",
       "Setiap page harus menggunakan layout yang terdaftar.",
-      "Setiap section component harus terdaftar di componentRegistry.",
+      "Setiap section component harus terdaftar pada componentRegistry.pages atau componentRegistry.shared.",
+      "Setiap layout slot component harus terdaftar pada componentRegistry.layouts atau componentRegistry.pages.",
       "Setiap section ID harus unik dalam satu halaman.",
       "Jumlah halaman harus sama dengan specification.pageCount.",
       "Layout main wajib menggunakan BottomNavigation dan tidak menggunakan BottomAction.",
-      "Layout standalone wajib menggunakan BottomAction dan tidak menggunakan BottomNavigation."
+      "Layout standalone wajib menggunakan BottomAction dan tidak menggunakan BottomNavigation.",
+      "Parameter dinamis pada route harus didefinisikan dan tervalidasi pada navigation.routes."
     ]
   }
 }
