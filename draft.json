@@ -301,7 +301,12 @@
       "LogoutAction": "Aksi logout yang memerlukan konfirmasi dan menangani hasil logout.",
       "EditProfileView": "Dedicated subview di dalam halaman Profile untuk mengubah nama, email, nomor telepon, dan foto profil.",
       "ProfileSectionSkeleton": "Placeholder loading untuk setiap section Profile.",
-      "ProfileSectionError": "Error state per section dengan aksi retry tanpa memuat ulang seluruh halaman."
+      "ProfileSectionError": "Error state per section dengan aksi retry tanpa memuat ulang seluruh halaman.",
+      "FullNameInput": "Input nama lengkap pada subview Edit Profile.",
+      "EmailInput": "Input email dengan validasi dan verifikasi sesuai backend.",
+      "PhoneNumberInput": "Input nomor telepon dengan validasi dan verifikasi sesuai backend.",
+      "ValidationFeedback": "Umpan balik validasi input pada form Edit Profile.",
+      "SaveProfileAction": "Aksi penyimpanan perubahan profil melalui backend."
     }
   },
   "pages": {
